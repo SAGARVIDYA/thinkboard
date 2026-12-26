@@ -2,6 +2,7 @@ import express from "express";
 import cors from "cors";
 import dotenv from "dotenv";
 import path from "path";
+import { fileURLToPath } from "node:url";
 
 import notesRoutes from "./routes/notesRoutes.js";
 import { connectDB } from "./config/db.js";
@@ -11,7 +12,8 @@ dotenv.config();
 
 const app = express();
 const PORT = process.env.PORT || 5001;
-const __dirname = path.resolve();
+const HOST = process.env.HOST || (process.env.NODE_ENV === "production" ? "0.0.0.0" : "127.0.0.1");
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 // middleware
 // In your backend server.js/app.js file
@@ -32,15 +34,15 @@ app.use(rateLimiter);
 app.use("/api/notes", notesRoutes);
 
 if (process.env.NODE_ENV === "production") {
-  app.use(express.static(path.join(__dirname, "../frontend/dist")));
+  app.use(express.static(path.join(__dirname, "../../frontend/dist")));
 
   app.get("*", (req, res) => {
-    res.sendFile(path.join(__dirname, "../frontend", "dist", "index.html"));
+    res.sendFile(path.join(__dirname, "../../frontend", "dist", "index.html"));
   });
 }
 
 connectDB().then(() => {
-  app.listen(PORT, '127.0.0.1', () => { // <--- Explicitly bind to IPv4 loopback
-  console.log("Server started on PORT:", PORT);
+  app.listen(PORT, HOST, () => {
+    console.log("Server started on PORT:", PORT);
   });
 });
